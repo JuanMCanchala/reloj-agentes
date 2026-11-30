@@ -4,13 +4,17 @@
 #   ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (ruta al .p8)   la llave de App Store Connect (rol App Manager o Admin)
 #   RELOJ_TEAM        el Team ID de tu cuenta de Apple Developer (10 caracteres)
 #   RELOJ_BUNDLE_ID   el bundle id de la app que creaste en App Store Connect (p. ej. com.tunombre.agentes)
-#   TORRE_HOST        el dominio de la Torre, sin https:// (p. ej. torre-vps.vercel.app)
-#   RELOJ_TOKEN       la llave de alcance «reloj» de la Torre
+#   TORRE_HOST        el dominio de la Torre, sin https:// (p. ej. torre-vps.vercel.app)   } opcionales: sin ellos la app
+#   RELOJ_TOKEN       la llave de alcance «reloj» de la Torre                             } sale en modo demo
 set -euo pipefail
 cd "$(dirname "$0")/.."
-for v in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 RELOJ_TEAM RELOJ_BUNDLE_ID TORRE_HOST RELOJ_TOKEN; do
+for v in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 RELOJ_TEAM RELOJ_BUNDLE_ID; do
   [ -n "${!v:-}" ] || { echo "Falta $v" >&2; exit 1; }
 done
+TORRE_HOST=${TORRE_HOST:-} RELOJ_TOKEN=${RELOJ_TOKEN:-}
+if [ -z "$TORRE_HOST" ] || [ -z "$RELOJ_TOKEN" ]; then
+  echo "Sin TORRE_HOST o RELOJ_TOKEN: la app sale en modo demo (agentes de ejemplo)."
+fi
 case "$RELOJ_TOKEN$TORRE_HOST" in *//* | *\"* | *\$*) echo "TORRE_HOST o RELOJ_TOKEN traen // \" o \$: no caben en un xcconfig" >&2; exit 1 ;; esac
 command -v xcodegen >/dev/null || brew install xcodegen
 
