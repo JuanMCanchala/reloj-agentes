@@ -52,12 +52,16 @@ xcrun simctl install "$SIM" "$APP"
 xcrun simctl status_bar "$SIM" override --time "2:21" 2>/dev/null || true
 
 mkdir -p capturas
+# un prefijo por tamaño de reloj: capturas/42mm-agents.png, capturas/46mm-detalle.png…
+NOMBRE=$(xcrun simctl list devices -j | python3 -c 'import json,sys; print(next(d["name"] for ds in json.load(sys.stdin)["devices"].values() for d in ds if d["udid"]==sys.argv[1]))' "$SIM")
+PRE=$(echo "$NOMBRE" | sed -n 's/.*(\([0-9]*mm\)).*/\1-/p')
 xcrun simctl terminate "$SIM" "$BID" 2>/dev/null || true
 xcrun simctl launch "$SIM" "$BID" >/dev/null
 sleep 4
-xcrun simctl io "$SIM" screenshot capturas/agents.png >/dev/null
+xcrun simctl io "$SIM" screenshot "capturas/${PRE}agents.png" >/dev/null
 xcrun simctl terminate "$SIM" "$BID"
 xcrun simctl launch "$SIM" "$BID" -detalle demo-cmm-server >/dev/null
 sleep 4
-xcrun simctl io "$SIM" screenshot capturas/detalle.png >/dev/null
-echo "listo: capturas/agents.png capturas/detalle.png"
+xcrun simctl io "$SIM" screenshot "capturas/${PRE}detalle.png" >/dev/null
+xcrun simctl shutdown "$SIM" 2>/dev/null || true
+echo "listo: capturas/${PRE}agents.png capturas/${PRE}detalle.png"

@@ -19,7 +19,7 @@ struct Detalle: View {
 
     private func contenido(_ a: Agente) -> some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 7) {
+            VStack(alignment: .leading, spacing: 5) {
                 cabecera(a)
                 haciendoAhora(a)
                 contexto(a)
@@ -142,6 +142,7 @@ struct Cifra: View {
                 .font(Tema.mono(16, .bold))
                 .foregroundStyle(.white)
                 .lineLimit(1)
+                .minimumScaleFactor(0.6)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -178,7 +179,7 @@ struct BotonRedondo<Icono: View>: View {
         Button(action: accion) {
             icono()
                 .foregroundStyle(.white)
-                .frame(width: 36, height: 36)
+                .frame(width: 34, height: 34)
                 .overlay(Circle().stroke(Tema.gris, lineWidth: 1.5))
                 .contentShape(Circle())
         }
