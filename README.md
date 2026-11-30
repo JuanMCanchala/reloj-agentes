@@ -14,7 +14,7 @@ Sin `TORRE_HOST` ni `RELOJ_TOKEN` arranca en modo demo con los cuatro agentes de
 |---|---|
 | Probar en el simulador (Mac de Instabox) | `scripts/simulador.sh` deja `capturas/agents.png` y `capturas/detalle.png` |
 | Subir a TestFlight desde un Mac | `scripts/testflight.sh` con las variables que lista el script |
-| Subir a TestFlight desde GitHub | Actions → TestFlight → Run workflow (secretos: `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`, `RELOJ_TEAM`, `RELOJ_BUNDLE_ID`, `TORRE_HOST`, `RELOJ_TOKEN`) |
+| Subir a TestFlight desde GitHub | Actions → TestFlight → Run workflow (o en cada push a main con la variable `TESTFLIGHT_LISTO=1`) (secretos: `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`, `RELOJ_TEAM`, `RELOJ_BUNDLE_ID`, `TORRE_HOST`, `RELOJ_TOKEN`) |
 
 El proyecto de Xcode no está en el repo: lo genera `xcodegen generate` desde `project.yml`.
 

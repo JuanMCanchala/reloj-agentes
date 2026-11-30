@@ -1,4 +1,5 @@
-# Compila en un Mac de GitHub y sube a TestFlight. Corre a mano (Actions → TestFlight → Run workflow) o al empujar a main.
+# Compila en un Mac de GitHub y sube a TestFlight. Corre a mano (Actions → TestFlight → Run workflow) o al empujar a main
+# cuando la variable del repo TESTFLIGHT_LISTO vale 1 (así no gasta minutos de Mac mientras faltan los secretos).
 name: TestFlight
 on:
   workflow_dispatch:
@@ -8,6 +9,7 @@ on:
 concurrency: { group: testflight, cancel-in-progress: false }
 jobs:
   subir:
+    if: ${{ github.event_name == 'workflow_dispatch' || vars.TESTFLIGHT_LISTO == '1' }}
     runs-on: macos-latest
     timeout-minutes: 40
     steps:
