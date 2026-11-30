@@ -1,0 +1,24 @@
+# Compila la app en un Mac de GitHub para el simulador del reloj y deja las capturas de las dos pantallas (modo demo).
+# No necesita cuenta de Apple ni secretos. Corre a mano: Actions → Simulador → Run workflow.
+name: Simulador
+on:
+  workflow_dispatch:
+concurrency: { group: simulador, cancel-in-progress: true }
+jobs:
+  capturas:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Xcode y simuladores del reloj
+        run: |
+          xcodebuild -version
+          xcrun simctl list runtimes | grep -i watchos || echo "sin runtime de watchOS: el script lo baja"
+      - name: Compilar y sacar capturas
+        run: scripts/simulador.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas
+          path: capturas/
+          if-no-files-found: ignore

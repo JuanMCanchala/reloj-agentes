@@ -7,16 +7,38 @@ command -v xcodegen >/dev/null || brew install xcodegen
 xcodegen generate --quiet
 
 QUIERO=${1:-}
-SIM=$(xcrun simctl list devices available -j | python3 -c '
+elegir() {
+  xcrun simctl list devices available -j | python3 -c '
 import json, sys
 quiero = sys.argv[1]
 devs = [d for rt, ds in json.load(sys.stdin)["devices"].items() if "watchOS" in rt for d in ds]
 if quiero:
     devs = [d for d in devs if d["name"] == quiero] or devs
 # el más grande de la serie normal (como el de la foto), si no el que haya
-orden = sorted(devs, key=lambda d: ("Series" not in d["name"], "Ultra" in d["name"], d["name"]), reverse=False)
+orden = sorted(devs, key=lambda d: ("Series" not in d["name"], "Ultra" in d["name"], d["name"]))
 print(orden[0]["udid"] if orden else "")
-' "$QUIERO")
+' "$QUIERO"
+}
+runtime_watch() {
+  xcrun simctl list runtimes available -j | python3 -c '
+import json, sys
+rts = [r for r in json.load(sys.stdin)["runtimes"] if r.get("platform") == "watchOS" or "watchOS" in r.get("name", "")]
+print(rts[-1]["identifier"] if rts else "")
+'
+}
+SIM=$(elegir)
+if [ -z "$SIM" ]; then
+  # Sin simulador del reloj: baja la plataforma si hace falta y crea uno.
+  RT=$(runtime_watch)
+  [ -n "$RT" ] || { xcodebuild -downloadPlatform watchOS; RT=$(runtime_watch); }
+  TIPO=$(xcrun simctl list devicetypes -j | python3 -c '
+import json, sys
+ts = [t for t in json.load(sys.stdin)["devicetypes"] if "Watch" in t["name"] and "Series" in t["name"]]
+print(ts[-1]["identifier"] if ts else "")
+')
+  [ -n "$RT" ] && [ -n "$TIPO" ] && xcrun simctl create "Reloj agentes" "$TIPO" "$RT" >/dev/null
+  SIM=$(elegir)
+fi
 [ -n "$SIM" ] || { echo "No hay simuladores de watchOS: xcodebuild -downloadPlatform watchOS" >&2; exit 1; }
 echo "simulador: $(xcrun simctl list devices | grep "$SIM" | sed 's/^ *//')"
 xcrun simctl boot "$SIM" 2>/dev/null || true
