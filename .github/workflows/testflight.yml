@@ -1,0 +1,34 @@
+# Compila en un Mac de GitHub y sube a TestFlight. Corre a mano (Actions → TestFlight → Run workflow) o al empujar a main.
+name: TestFlight
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["Agentes/**", "project.yml", "Config/**", "scripts/testflight.sh"]
+concurrency: { group: testflight, cancel-in-progress: false }
+jobs:
+  subir:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Xcode más nuevo
+        run: |
+          x=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          sudo xcode-select -s "$x" && xcodebuild -version
+      - name: Llave de App Store Connect
+        env: { ASC_KEY_P8_CONTENIDO: "${{ secrets.ASC_KEY_P8 }}" }
+        run: |
+          umask 077
+          printf '%s' "$ASC_KEY_P8_CONTENIDO" > "$RUNNER_TEMP/asc.p8"
+      - name: Compilar y subir
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ runner.temp }}/asc.p8
+          RELOJ_TEAM: ${{ secrets.RELOJ_TEAM }}
+          RELOJ_BUNDLE_ID: ${{ secrets.RELOJ_BUNDLE_ID }}
+          TORRE_HOST: ${{ secrets.TORRE_HOST }}
+          RELOJ_TOKEN: ${{ secrets.RELOJ_TOKEN }}
+          BUILD_NUM: ${{ github.run_number }}${{ github.run_attempt }}
+        run: scripts/testflight.sh

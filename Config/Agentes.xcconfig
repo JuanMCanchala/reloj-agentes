@@ -1,0 +1,9 @@
+// Valores por defecto: sin TORRE_HOST ni RELOJ_TOKEN la app arranca en modo demo.
+// Los reales van en Secretos.xcconfig (gitignored); el CI lo escribe desde los secretos del repo.
+// TORRE_HOST va sin «https://»: en un xcconfig «//» empieza un comentario.
+RELOJ_BUNDLE_ID = dev.local.agentes
+RELOJ_TEAM =
+TORRE_HOST =
+RELOJ_TOKEN =
+
+#include? "Secretos.xcconfig"

@@ -1,0 +1,9 @@
+Config/Secretos.xcconfig
+*.xcodeproj/
+build/
+DerivedData/
+*.p8
+*.ipa
+.DS_Store
+capturas/
+Agentes/Info.plist
